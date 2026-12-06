@@ -1,0 +1,73 @@
+name: Android fresh-install release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build (for a fresh install)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-fresh-release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Check the tag matches the app version
+        run: |
+          VERSION="$(sed -n 's/^version-name *= *"\(.*\)"/\1/p' gradle/libs.versions.toml)"
+          if [ "v$VERSION" != "${{ inputs.tag }}" ]; then
+            echo "::error::version-name is $VERSION but the tag is ${{ inputs.tag }}"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@cf277c60eb25467037889841eb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+
+      - name: Write build configuration
+        run: |
+          {
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "LASTFM_API_KEY=${{ secrets.LASTFM_API_KEY }}"
+            echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET }}"
+          } > local.properties
+
+      - name: Build fresh-install universal APK
+        run: >
+          ./gradlew --no-daemon
+          -Dorg.gradle.jvmargs="-Xmx4g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+          -Pkotlin.daemon.jvmargs=-Xmx2g
+          :androidApp:assembleDebug
+
+      - name: Prepare and attach APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          mkdir -p out
+          apk="$(find androidApp/build/outputs/apk/debug -maxdepth 1 -type f -name '*universal*debug.apk' | head -1)"
+          if [ -z "$apk" ]; then
+            apk="$(find androidApp/build/outputs/apk/debug -maxdepth 1 -type f -name '*debug.apk' | head -1)"
+          fi
+          [ -n "$apk" ] || { echo "::error::No debug APK was produced"; exit 1; }
+          cp "$apk" "out/VFX-MUSIC-v${VERSION}-universal.apk"
+          gh release upload "$TAG" out/VFX-MUSIC-v${VERSION}-universal.apk --clobber --repo "$GITHUB_REPOSITORY"
+          gh release edit "$TAG" --latest --repo "$GITHUB_REPOSITORY"
+          ls -lh out
