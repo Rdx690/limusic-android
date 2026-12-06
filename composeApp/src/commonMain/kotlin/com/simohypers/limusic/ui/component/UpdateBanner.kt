@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.simohypers.limusic.ui.icon.Close
@@ -77,8 +78,8 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
                                 MaterialTheme.colorScheme.primary.copy(alpha = 0.16f + fluidOffset * 0.08f),
                                 MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
                             ),
-                        startX = -320f + fluidOffset * 240f,
-                        endX = 520f + fluidOffset * 240f,
+                        start = Offset(-320f + fluidOffset * 240f, 0f),
+                        end = Offset(520f + fluidOffset * 240f, 0f),
                     ),
                     rounded(12.dp),
                 )
