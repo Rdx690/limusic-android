@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -22,9 +24,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.simohypers.limusic.ui.icon.Close
@@ -46,6 +54,14 @@ import org.jetbrains.compose.resources.stringResource
 fun UpdateBanner(modifier: Modifier = Modifier) {
     val state by Updater.state.collectAsStateWithLifecycle()
     val update = state.available
+    val fluidTransition = rememberInfiniteTransition(label = "fluid update banner")
+    val fluidOffset by
+        fluidTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(4200), RepeatMode.Reverse),
+            label = "fluid gradient",
+        )
     AnimatedVisibility(update != null, modifier, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut()) {
         if (update == null) return@AnimatedVisibility
         val progress = state.progress
@@ -54,10 +70,19 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .shadow(6.dp, rounded(12.dp))
                 .background(
-                    MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.94f),
+                    Brush.linearGradient(
+                        colors =
+                            listOf(
+                                MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.96f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.16f + fluidOffset * 0.08f),
+                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
+                            ),
+                        startX = -320f + fluidOffset * 240f,
+                        endX = 520f + fluidOffset * 240f,
+                    ),
                     rounded(12.dp),
                 )
-                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), rounded(12.dp))
+                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.42f), rounded(12.dp))
                 .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -87,6 +112,12 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
                 if (progress == null) {
                     Button(
                         onClick = Updater::install,
+                        colors =
+                            ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.92f),
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                            ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.24f)),
                         contentPadding = PaddingValues(horizontal = 16.dp),
                         modifier = Modifier.height(36.dp),
                     ) {
