@@ -81,6 +81,12 @@ fun CreditScreen(
             style = typo().bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Text(
+            text = stringResource(Res.string.brand_by_sourajitvfx),
+            style = typo().labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(top = 6.dp),
+        )
 
         Spacer(modifier = Modifier.height(32.dp))
 

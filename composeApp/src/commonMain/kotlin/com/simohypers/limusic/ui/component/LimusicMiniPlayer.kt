@@ -6,6 +6,7 @@ import org.jetbrains.compose.resources.stringResource
 import com.simohypers.limusic.ui.theme.rounded
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -32,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
@@ -84,7 +86,16 @@ fun LimusicMiniPlayer(
         modifier
             .fillMaxWidth()
             .clip(rounded(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .background(
+                Brush.horizontalGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f),
+                    ),
+                ),
+            )
+            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f), rounded(10.dp))
             .clickable(onClick = onOpen)
             .pointerInput(Unit) {
                 var dragged = 0f

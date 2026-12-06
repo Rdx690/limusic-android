@@ -157,9 +157,12 @@ object Updater {
             .onFailure { Logger.w(TAG, "Update check failed: ${it.message}") }
     }
 
-    /** Settings > About > Check for updates: the update it found (also shown in the banner), or null; throws when the check fails. */
+    /** Settings > About > Check for updates. Network failures are non-fatal and never escape UI/deep-link callers. */
     suspend fun checkNow(): AvailableUpdate? {
-        val found = findUpdate()
+        val found =
+            runCatching { findUpdate() }
+                .onFailure { Logger.w(TAG, "Manual update check failed: ${it.message}") }
+                .getOrNull()
         if (_state.value.progress == null) _state.value = UpdateState(available = found)
         return found
     }

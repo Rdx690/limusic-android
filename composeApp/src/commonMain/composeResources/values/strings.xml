@@ -195,9 +195,9 @@
     <string name="update_banner_description">Show a banner in the app when a new version of Limusic is available.</string>
     <string name="update_notification">Update notification</string>
     <string name="update_notification_description">Get a notification when a new version is out, even while Limusic is closed.</string>
-    <string name="update_notification_title">Limusic %1$s is available</string>
-    <string name="update_notification_text">Tap to update.</string>
-    <string name="update_notification_channel">App updates</string>
+    <string name="update_notification_title">VFX MUSIC %1$s is available</string>
+    <string name="update_notification_text">SOURAJITVFX update is ready. Tap to install.</string>
+    <string name="update_notification_channel">VFX MUSIC updates</string>
     <string name="whats_new">What's new</string>
     <string name="whats_new_version">Version %1$s</string>
     <string name="whats_new_installed">installed</string>
@@ -264,6 +264,7 @@
     <string name="reload">Reload</string>
     <string name="sort_by">Sort by</string>
     <string name="copyright" translatable="false">©2023-%1$s Tuan Minh Nguyen Duc (maxrave-dev)</string>
+    <string name="brand_by_sourajitvfx" translatable="false">VFX MUSIC • crafted by SOURAJITVFX</string>
     <string name="podcasts" translatable="false">Podcasts</string>
     <string name="featured_inArtist">Featured on</string>
     <string name="play_video_for_video_track_instead_of_audio_only">Play music videos</string>

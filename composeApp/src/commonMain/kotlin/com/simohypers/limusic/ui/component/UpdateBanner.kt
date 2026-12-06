@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -52,7 +53,11 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
             Modifier
                 .fillMaxWidth()
                 .shadow(6.dp, rounded(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest, rounded(12.dp))
+                .background(
+                    MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.94f),
+                    rounded(12.dp),
+                )
+                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), rounded(12.dp))
                 .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

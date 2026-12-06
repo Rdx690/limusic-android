@@ -446,6 +446,7 @@ fun HomeScreen(
                                                 with(LocalDensity.current) { topAppBarHeightPx.toDp() },
                                             ),
                                         )
+                                        VfxBrandHero()
                                     }
                                     Spacer(modifier = Modifier.height(4.dp))
                                     val item = (block as? HomeBlock.Shelf)?.item
@@ -634,6 +635,45 @@ fun HomeScreen(
                 }
             }
         }
+    }
+}
+
+/** Small, non-blocking brand surface above the live shelves: no network data or playback state. */
+@Composable
+private fun VfxBrandHero() {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(rounded(20.dp))
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.34f),
+                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f),
+                            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
+                        ),
+                    ),
+                )
+                .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f), rounded(20.dp))
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Text(
+            text = "VFX MUSIC",
+            style = typo().titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = "SOURAJITVFX  •  MUSIC VAULT",
+            style = typo().labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = "Your next sound, already in the flow.",
+            style = typo().bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
