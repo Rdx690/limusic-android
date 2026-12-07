@@ -198,6 +198,26 @@ The APKs land in `androidApp/build/outputs/apk/debug/`. Release builds sign with
 your own key: point `limusic.signing` in `local.properties` at a properties file
 holding `storeFile`, `storePassword`, `keyAlias` and `keyPassword`.
 
+### Google Play Store AAB
+
+The repository includes a separate **Android Play Store bundle** workflow at
+`.github/workflows/android-play-bundle.yml`. It runs on an x86 GitHub runner and produces a
+production-signed `com.limusic.android` `.aab` without using the legacy APK signing secrets. In the
+repository's **Settings -> Secrets and variables -> Actions**, add these four new secrets from the
+new upload key:
+
+```text
+PLAY_UPLOAD_KEYSTORE_BASE64
+PLAY_UPLOAD_STORE_PASSWORD
+PLAY_UPLOAD_KEY_ALIAS
+PLAY_UPLOAD_KEY_PASSWORD
+```
+
+Then open **Actions -> Android Play Store bundle -> Run workflow**, choose `master` (or a release
+tag), and download the seven-day `vfx-music-play-aab-*` artifact. The upload key is not committed to
+Git and must be backed up securely. Google Play App Signing should be enabled when creating the new
+Play app; the generated key is the upload key, not the final Google-managed app-signing key.
+
 ---
 
 ## How It Works, Briefly
