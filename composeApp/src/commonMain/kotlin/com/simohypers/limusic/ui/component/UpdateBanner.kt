@@ -72,14 +72,13 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
                 .shadow(6.dp, rounded(12.dp))
                 .background(
                     Brush.linearGradient(
-                        colors =
-                            listOf(
-                                MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.96f),
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.16f + fluidOffset * 0.08f),
-                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
-                            ),
-                        start = Offset(-320f + fluidOffset * 240f, 0f),
-                        end = Offset(520f + fluidOffset * 240f, 0f),
+                        listOf(
+                            MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.96f),
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.16f + fluidOffset * 0.08f),
+                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
+                        ),
+                        Offset(-320f + fluidOffset * 240f, 0f),
+                        Offset(520f + fluidOffset * 240f, 0f),
                     ),
                     rounded(12.dp),
                 )
