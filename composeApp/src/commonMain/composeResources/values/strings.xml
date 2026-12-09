@@ -179,11 +179,11 @@
     <string name="open_system_equalizer">Open system equalizer</string>
     <string name="use_your_system_equalizer">Use your system equalizer</string>
     <string name="version_format" translatable="false">v%1$s</string>
-    <string name="update_available">Version %1$s is available</string>
-    <string name="update_closes_to_install">Limusic closes while it installs</string>
+    <string name="update_available">VFX MUSIC %1$s is ready</string>
+    <string name="update_closes_to_install">VFX MUSIC closes briefly while it installs</string>
     <string name="update_install">Update</string>
-    <string name="update_downloading">Downloading version %1$s</string>
-    <string name="update_installing">Installing version %1$s</string>
+    <string name="update_downloading">Downloading VFX MUSIC %1$s</string>
+    <string name="update_installing">Installing VFX MUSIC %1$s</string>
     <string name="update_failed">Update failed: %1$s</string>
     <string name="close">Close</string>
     <string name="updates">Updates</string>

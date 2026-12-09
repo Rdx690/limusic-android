@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -73,16 +74,16 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
                 .background(
                     Brush.linearGradient(
                         listOf(
-                            MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.96f),
+                            Color.White.copy(alpha = 0.96f),
                             MaterialTheme.colorScheme.primary.copy(alpha = 0.16f + fluidOffset * 0.08f),
-                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
+                            Color.White.copy(alpha = 0.78f),
                         ),
                         Offset(-320f + fluidOffset * 240f, 0f),
                         Offset(520f + fluidOffset * 240f, 0f),
                     ),
                     rounded(12.dp),
                 )
-                .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.42f), rounded(12.dp))
+                .border(1.dp, Color.White.copy(alpha = 0.92f), rounded(12.dp))
                 .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -97,7 +98,7 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
                             update.version,
                         ),
                         style = typo().labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = Color(0xFF17131F),
                     )
                     Text(
                         if (progress != null && progress < 1f) {
@@ -106,7 +107,7 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
                             stringResource(Res.string.update_closes_to_install)
                         },
                         style = typo().bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = Color(0xFF625A70),
                     )
                 }
                 if (progress == null) {
@@ -114,8 +115,8 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
                         onClick = Updater::install,
                         colors =
                             ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.92f),
-                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.94f),
+                                contentColor = Color.White,
                             ),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.24f)),
                         contentPadding = PaddingValues(horizontal = 16.dp),
@@ -127,7 +128,7 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
                         Icon(
                             LimusicIcons.Close,
                             contentDescription = stringResource(Res.string.close),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = Color(0xFF625A70),
                             modifier = Modifier.size(18.dp),
                         )
                     }
