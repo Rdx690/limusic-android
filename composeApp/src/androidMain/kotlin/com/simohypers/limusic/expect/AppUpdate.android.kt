@@ -6,7 +6,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageInstaller
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.content.pm.Signature
 import android.os.Build
+import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import kotlinx.coroutines.CompletableDeferred
@@ -17,6 +21,7 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import android.net.Uri
 
 actual fun preferredAbi(): String = Build.SUPPORTED_ABIS.firstOrNull().orEmpty()
 
@@ -30,6 +35,7 @@ actual suspend fun downloadAndInstallApk(
     return try {
         val apk = download(context, url, sha256, userAgent, onProgress)
         onProgress(1f)
+        validateInstall(context, apk)
         install(context, apk)
     } catch (e: Exception) {
         e.message ?: e.toString()
@@ -83,6 +89,59 @@ private suspend fun download(
         apk
     }
 
+private fun validateInstall(context: Context, apk: File) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
+        context.startActivity(
+            Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:${context.packageName}"),
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        error("Allow VFX MUSIC to install updates, then tap Update again")
+    }
+
+    val archive =
+        context.packageManager.getPackageArchiveInfo(
+            apk.absolutePath,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                PackageManager.GET_SIGNING_CERTIFICATES
+            } else {
+                @Suppress("DEPRECATION")
+                PackageManager.GET_SIGNATURES
+            },
+        ) ?: error("The downloaded update is not a valid APK")
+    check(archive.packageName == context.packageName) {
+        "The downloaded update belongs to a different app"
+    }
+
+    val installed =
+        context.packageManager.getPackageInfo(
+            context.packageName,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                PackageManager.GET_SIGNING_CERTIFICATES
+            } else {
+                @Suppress("DEPRECATION")
+                PackageManager.GET_SIGNATURES
+            },
+        )
+    check(signatureDigests(archive) == signatureDigests(installed)) {
+        "This update is signed with a different key. Install the matching official APK or uninstall first"
+    }
+}
+
+private fun signatureDigests(info: PackageInfo): Set<String> {
+    val signatures: Array<Signature> =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.signingInfo?.apkContentsSigners.orEmpty()
+        } else {
+            @Suppress("DEPRECATION")
+            info.signatures.orEmpty()
+        }
+    return signatures.map { signature ->
+        MessageDigest.getInstance("SHA-256").digest(signature.toByteArray()).joinToString("") { byte -> "%02x".format(byte) }
+    }.toSet()
+}
+
 /**
  * Hands [apk] to the system installer and waits for its verdict. The first update asks the user
  * (and, before that, for permission to install apps from Limusic); once Limusic has installed
@@ -105,8 +164,8 @@ private suspend fun install(
                         IntentCompat
                             .getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
                             ?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    PackageInstaller.STATUS_SUCCESS, PackageInstaller.STATUS_FAILURE_ABORTED -> verdict.complete(null)
-                    else -> verdict.complete(intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "status $status")
+                    PackageInstaller.STATUS_SUCCESS -> verdict.complete(null)
+                    else -> verdict.complete(intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "Installer status $status")
                 }
             }
         }
@@ -119,7 +178,9 @@ private suspend fun install(
                     setAppPackageName(context.packageName)
                     setSize(apk.length())
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                        // A visible confirmation is more reliable than a silent self-update: some
+                        // Android 12+ builds reject USER_ACTION_NOT_REQUIRED for sideloaded apps.
+                        setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
                     }
                 }
             val id = installer.createSession(params)

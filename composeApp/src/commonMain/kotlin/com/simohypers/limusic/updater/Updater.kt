@@ -135,9 +135,13 @@ object Updater {
             .filter { !it.draft }
             .mapNotNull { release ->
                 val version = release.tag.removePrefix("v").takeIf(::isVersion) ?: return@mapNotNull null
+                // Fresh-install APKs are intentionally never offered as in-place updates. They are
+                // debug/fallback builds and may not share the certificate of the installed app.
+                // android-release.yml is the only workflow whose limusic-* assets pass the signing
+                // certificate guard for updates.
                 val apk =
-                    release.assets.firstOrNull { it.name.endsWith("-$abi.apk") }
-                        ?: release.assets.firstOrNull { it.name.endsWith("-universal.apk") }
+                    release.assets.firstOrNull { it.name.startsWith("limusic-") && it.name.endsWith("-$abi.apk") }
+                        ?: release.assets.firstOrNull { it.name.startsWith("limusic-") && it.name.endsWith("-universal.apk") }
                 // No digest, no install: it is the only check on the download besides the signature.
                 val sha256 = apk?.digest?.removePrefix("sha256:")?.takeIf { it != apk.digest } ?: return@mapNotNull null
                 AvailableUpdate(version, apk.url, sha256.lowercase())
