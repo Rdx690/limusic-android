@@ -130,7 +130,7 @@ private fun validateInstall(context: Context, apk: File) {
 }
 
 private fun signatureDigests(info: PackageInfo): Set<String> {
-    val signatures: Array<Signature> =
+    val signatures: Array<out Signature> =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             info.signingInfo?.apkContentsSigners.orEmpty()
         } else {
