@@ -65,11 +65,7 @@ jobs:
           -Pkotlin.daemon.jvmargs=-Xmx2g
           :androidApp:assembleDebug
 
-      - name: Prepare and attach APK
-        if: ${{ !inputs.dry_run }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+      - name: Prepare fresh-install APK
         run: |
           mkdir -p out
           apk="$(find androidApp/build/outputs/apk/debug -maxdepth 1 -type f -name '*universal*debug.apk' | head -1)"
@@ -78,9 +74,16 @@ jobs:
           fi
           [ -n "$apk" ] || { echo "::error::No debug APK was produced"; exit 1; }
           cp "$apk" "out/VFX-MUSIC-v${VERSION}-fresh-install-universal.apk"
+          ls -lh out
+
+      - name: Attach APK to release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
           gh release upload "$TAG" out/VFX-MUSIC-v${VERSION}-fresh-install-universal.apk --clobber --repo "$GITHUB_REPOSITORY"
           gh release edit "$TAG" --latest --repo "$GITHUB_REPOSITORY"
-          ls -lh out
 
       - name: Keep the APK on a dry run
         if: ${{ inputs.dry_run }}
