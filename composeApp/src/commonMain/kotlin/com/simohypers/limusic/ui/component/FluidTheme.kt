@@ -46,30 +46,37 @@ fun Modifier.fluidGlass(
     val dark = LocalIsDarkTheme.current
     val highlight = if (dark) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.72f)
     val edgeShade = if (dark) Color.Black.copy(alpha = 0.24f) else Color.Black.copy(alpha = 0.08f)
+    // Reuse the shaders while the theme is unchanged. Creating gradient objects on every
+    // recomposition adds avoidable work to lists and the mini player.
     val glassBrush =
-        brush
-            ?: Brush.linearGradient(
-                colors =
-                    listOf(
-                        highlight,
-                        tint.copy(alpha = 0.88f),
-                        accent.copy(alpha = if (dark) 0.14f else 0.08f),
-                    ),
+        remember(brush, highlight, tint, accent, dark) {
+            brush
+                ?: Brush.linearGradient(
+                    colors =
+                        listOf(
+                            highlight,
+                            tint.copy(alpha = 0.88f),
+                            accent.copy(alpha = if (dark) 0.14f else 0.08f),
+                        ),
+                    start = Offset.Zero,
+                    end = Offset.Infinite,
+                )
+        }
+    val borderBrush =
+        remember(highlight, edgeShade) {
+            Brush.linearGradient(
+                colors = listOf(highlight, Color.White.copy(alpha = 0.08f), edgeShade),
                 start = Offset.Zero,
                 end = Offset.Infinite,
             )
+        }
     return this
         .shadow(elevation, shape, clip = false)
         .clip(shape)
         .background(glassBrush, shape)
         .border(
             width = 1.dp,
-            brush =
-                Brush.linearGradient(
-                    colors = listOf(highlight, Color.White.copy(alpha = 0.08f), edgeShade),
-                    start = Offset.Zero,
-                    end = Offset.Infinite,
-                ),
+            brush = borderBrush,
             shape = shape,
         )
 }

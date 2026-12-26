@@ -6,8 +6,6 @@ import org.jetbrains.compose.resources.stringResource
 import com.simohypers.limusic.ui.theme.rounded
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -80,12 +78,9 @@ fun LimusicMiniPlayer(
     val song = nowPlaying?.songEntity
     val remoteDevice = rememberRemoteDevice()
     val progress = if (timeline.total > 0L && timeline.current >= 0L) timeline.current.toFloat() / timeline.total else 0f
-    val animatedProgress by
-        animateFloatAsState(
-            targetValue = progress.coerceIn(0f, 1f),
-            animationSpec = tween(240, easing = LinearEasing),
-            label = "miniPlayerProgress",
-        )
+    // Timeline updates already drive this line. Animating every update as well caused unnecessary
+    // recomposition while Home was scrolling underneath the mini player.
+    val progressFraction = progress.coerceIn(0f, 1f)
     val scope = rememberCoroutineScope()
     val offsetX = remember { Animatable(0f) }
     val onBackground = MaterialTheme.colorScheme.onSurface
@@ -231,7 +226,7 @@ fun LimusicMiniPlayer(
         ) {
             Box(
                 Modifier
-                    .fillMaxWidth(animatedProgress)
+                    .fillMaxWidth(progressFraction)
                     .fillMaxHeight()
                     .background(MaterialTheme.colorScheme.primary),
             )

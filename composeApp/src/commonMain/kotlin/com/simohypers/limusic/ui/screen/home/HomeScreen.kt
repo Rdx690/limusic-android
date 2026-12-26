@@ -4,11 +4,6 @@ import com.simohypers.limusic.ui.theme.rounded
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -75,7 +70,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -647,19 +641,8 @@ fun HomeScreen(
 /** Small, non-blocking brand surface above the live shelves: no network data or playback state. */
 @Composable
 private fun VfxBrandHero() {
-    // One small, slow sheen gives the brand a fluid character without animating a full-screen blur.
-    val sheenTransition = rememberInfiniteTransition(label = "vfxBrandSheen")
-    val sheen by
-        sheenTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec =
-                infiniteRepeatable(
-                    animation = tween(6500, easing = LinearEasing),
-                    repeatMode = RepeatMode.Reverse,
-                ),
-            label = "vfxBrandSheenPhase",
-        )
+    // Keep the brand surface static. A perpetual gradient animation recomposes Home on every frame
+    // and makes scrolling on low-end phones needlessly expensive.
     Column(
         modifier =
             Modifier
@@ -671,12 +654,10 @@ private fun VfxBrandHero() {
                         Brush.linearGradient(
                             colors =
                                 listOf(
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.30f + sheen * 0.08f),
-                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.18f + (1f - sheen) * 0.08f),
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.34f),
+                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.22f),
                                     MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
                                 ),
-                            start = Offset(-180f + sheen * 120f, 0f),
-                            end = Offset(520f + sheen * 120f, 0f),
                         ),
                 )
                 .padding(horizontal = 18.dp, vertical = 14.dp),
@@ -807,8 +788,8 @@ private fun HomeBackdrop(
     val primary = MaterialTheme.colorScheme.primary
     Box(modifier) {
         if (cover != null) {
-            // A tiny source is enough for an ambient backdrop; the smaller decode and blur radius
-            // keep scrolling smooth on low-end phones.
+            // The small source and the scrims below provide the ambient effect without a full-screen
+            // blur pass. Blur on this backdrop was a major scrolling cost on low-end GPUs.
             AsyncImage(
                 model =
                     ImageRequest
@@ -819,7 +800,7 @@ private fun HomeBackdrop(
                         .build(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().blur(24.dp).alpha(.58f),
+                modifier = Modifier.fillMaxSize().alpha(.42f),
             )
         } else {
             Box(

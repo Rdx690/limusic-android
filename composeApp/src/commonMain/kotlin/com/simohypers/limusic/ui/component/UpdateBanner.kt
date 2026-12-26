@@ -52,16 +52,18 @@ import org.jetbrains.compose.resources.stringResource
 fun UpdateBanner(modifier: Modifier = Modifier) {
     val state by Updater.state.collectAsStateWithLifecycle()
     val update = state.available
-    val fluidTransition = rememberInfiniteTransition(label = "fluid update banner")
-    val fluidOffset by
-        fluidTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(4200), RepeatMode.Reverse),
-            label = "fluid gradient",
-        )
     AnimatedVisibility(update != null, modifier, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut()) {
         if (update == null) return@AnimatedVisibility
+        // Do not keep an infinite transition running while the banner is hidden. This animation is
+        // only needed while an update is actually being shown.
+        val fluidTransition = rememberInfiniteTransition(label = "fluid update banner")
+        val fluidOffset by
+            fluidTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(4200), RepeatMode.Reverse),
+                label = "fluid gradient",
+            )
         val progress = state.progress
         Column(
             Modifier
