@@ -69,6 +69,8 @@ internal class Palette(
     val border: Long,
     val ring: Long,
     val destructive: Long,
+    /** Optional bright secondary role; null keeps the legacy muted secondary mapping. */
+    val secondaryForeground: Long? = null,
 )
 
 internal val CatppuccinLight =
@@ -88,6 +90,45 @@ internal val NeonDark =
 // so the card takes AMOLED's secondary grey (#171717) instead; the page stays #000000.
 internal val AmoledDark =
     Palette(0xFF000000, 0xFFFAFAFA, 0xFF171717, 0xFFFAFAFA, 0xFF0A0A0A, 0xFF171717, 0xFFFAFAFA, 0xFF0F0F0F, 0xFFA1A1A1, 0xFF242424, 0xFF737373, 0xFFFF6467)
+
+/**
+ * Fluid Flux: a cool, glass-like VFX surface with violet as the main accent and cyan as the
+ * secondary accent. The extra [Palette.secondaryForeground] value lets this preset keep a bright
+ * cyan on dark surfaces without changing the quieter secondary colours of the older presets.
+ */
+internal val FluidFluxDark =
+    Palette(
+        background = 0xFF070A12,
+        foreground = 0xFFF5F7FF,
+        card = 0xFF141B2D,
+        primary = 0xFF9B8CFF,
+        onPrimary = 0xFF0B0716,
+        secondary = 0xFF173B4A,
+        onSecondary = 0xFFD9FBFF,
+        muted = 0xFF101827,
+        mutedForeground = 0xFFA7B4C9,
+        border = 0xFF29354A,
+        ring = 0xFF6C7A9C,
+        destructive = 0xFFFF7A90,
+        secondaryForeground = 0xFF67E8F9,
+    )
+
+internal val FluidFluxLight =
+    Palette(
+        background = 0xFFF5F7FC,
+        foreground = 0xFF151827,
+        card = 0xFFE9EDF7,
+        primary = 0xFF6750D8,
+        onPrimary = 0xFFFFFFFF,
+        secondary = 0xFFDDF5FA,
+        onSecondary = 0xFF12343D,
+        muted = 0xFFE9EDF5,
+        mutedForeground = 0xFF5D6B82,
+        border = 0xFFD5DCEB,
+        ring = 0xFF8B96AC,
+        destructive = 0xFFD92D20,
+        secondaryForeground = 0xFF087F8C,
+    )
 
 /** Desktop's eight accent swatches, mid-tones that read as a fill under white text in both modes. */
 val AccentSwatches = listOf("E11D48", "EA580C", "D97706", "16A34A", "0D9488", "2563EB", "7C3AED", "DB2777")

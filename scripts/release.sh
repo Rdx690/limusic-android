@@ -16,7 +16,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-REPO="SimoHypers/limusic-android"
+# Keep this in sync with Updater.GITHUB: releases uploaded to another repository are never seen by
+# the app's automatic update checks.
+REPO="Rdx690/limusic-android"
 BRANCH="master"
 WORKFLOW="Android release"
 NOTES="${1:-}"

@@ -348,11 +348,11 @@ private fun HistoryBand(
         // Below Android 12 there is no blur, and a sharp cover behind the text is just noise.
         if (covers.isNotEmpty() && isLyricsBlurSupported()) {
             AsyncImage(
-                // Blurred this hard, 96px looks the same as the full cover.
-                model = ImageRequest.Builder(LocalPlatformContext.current).data(covers.first()).size(96).build(),
+                // A small source is enough for an ambient backdrop and keeps decoding cheap.
+                model = ImageRequest.Builder(LocalPlatformContext.current).data(covers.first()).size(64).build(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize().scale(1.1f).blur(40.dp).alpha(0.6f),
+                modifier = Modifier.matchParentSize().scale(1.1f).blur(24.dp).alpha(0.52f),
             )
         }
         Box(

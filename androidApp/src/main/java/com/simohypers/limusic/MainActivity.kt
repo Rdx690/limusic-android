@@ -223,7 +223,8 @@ class MainActivity : AppCompatActivity() {
                 ).build()
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
             "Artist Worker",
-            ExistingPeriodicWorkPolicy.UPDATE,
+            // Do not reset the twelve-hour release check whenever the activity is recreated.
+            ExistingPeriodicWorkPolicy.KEEP,
             request,
         )
         UpdateCheckWorker.schedule(this)
@@ -237,7 +238,7 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * Android's notification prompt, asked the first time something needs it rather than at launch:
-     * the first download (its progress) and the first followed artist (new-release alerts). The
+     * the first download, the first followed artist, or the first enabled app-update alert. The
      * player's notification is a media session's, which Android exempts. Once per reason, and never
      * for an install an older version already asked at launch.
      */
@@ -247,15 +248,26 @@ class MainActivity : AppCompatActivity() {
         val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
         val downloading by remember { downloadHandler.queue.map { it.remaining > 0 } }.collectAsState(false)
         val following by remember { artistRepository.getFollowedArtists().map { it.isNotEmpty() } }.collectAsState(false)
-        for ((reason, needed) in listOf("download" to downloading, "follow" to following)) {
-            LaunchedEffect(reason, needed) {
-                if (!needed || getString("notification_permission_asked") == "true") return@LaunchedEffect
-                if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return@LaunchedEffect
-                val key = "notification_asked_$reason"
-                if (getString(key) == "true") return@LaunchedEffect
-                putString(key, "true")
-                launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        val updatesEnabled by remember { dataStoreManager.updateNotification.map { it != DataStoreManager.FALSE } }.collectAsState(false)
+        // Read the flags as flows instead of calling SharedViewModel.getString(), which uses
+        // runBlocking and can stall composition while DataStore is busy.
+        val downloadAsked by remember { dataStoreManager.getString("notification_asked_download") }.collectAsState(null)
+        val followAsked by remember { dataStoreManager.getString("notification_asked_follow") }.collectAsState(null)
+        val updateAsked by remember { dataStoreManager.getString("notification_asked_update") }.collectAsState(null)
+        // Only one system permission dialog may be launched at a time. The old loop could launch
+        // both when a download and a followed artist became active together.
+        val reason =
+            when {
+                downloading && downloadAsked != "true" -> "download"
+                following && followAsked != "true" -> "follow"
+                updatesEnabled && updateAsked != "true" -> "update"
+                else -> null
             }
+        LaunchedEffect(reason) {
+            val selected = reason ?: return@LaunchedEffect
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return@LaunchedEffect
+            dataStoreManager.putString("notification_asked_$selected", "true")
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 

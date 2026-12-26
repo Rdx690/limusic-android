@@ -3,15 +3,17 @@ package com.simohypers.limusic.ui.component
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
@@ -21,6 +23,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -35,6 +38,7 @@ import com.simohypers.limusic.ui.navigation.destination.home.HomeDestination
 import com.simohypers.limusic.ui.navigation.destination.home.SettingsDestination
 import com.simohypers.limusic.ui.navigation.destination.library.LibraryDestination
 import com.simohypers.limusic.ui.navigation.destination.search.SearchDestination
+import com.simohypers.limusic.ui.theme.rounded
 import com.simohypers.limusic.ui.theme.typo
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -91,38 +95,46 @@ fun LimusicNavigationBar(
     val inSettings = backStack.indexOfLast { it.destination.hasRoute(SettingsDestination::class) } > tabEntry
     val currentTab = if (inSettings) -1 else stackTab
     val onTabRoot = backStack.lastOrNull()?.destination?.let(::limusicTabIndex) == currentTab
-    Column(modifier) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Column(
+        modifier
+            .windowInsetsPadding(NavigationBarDefaults.windowInsets),
+    ) {
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
             NavigationBar(
-                modifier = Modifier.height(68.dp),
-                containerColor = MaterialTheme.colorScheme.background,
+                modifier =
+                    Modifier
+                        .padding(horizontal = 8.dp)
+                        .padding(bottom = 8.dp)
+                        .height(64.dp)
+                        .fluidGlass(shape = rounded(24.dp), elevation = 6.dp),
+                containerColor = Color.Transparent,
                 tonalElevation = 0.dp,
+                windowInsets = WindowInsets(0, 0, 0, 0),
             ) {
                 limusicTabs.forEachIndexed { index, tab ->
                     val selected = index == currentTab
                     NavigationBarItem(
-                    selected = selected,
-                    onClick = {
-                        if (selected && onTabRoot) {
-                            onReselect(tab.destination::class)
-                        } else if (index == stackTab) {
-                            // Restoring this tab's saved stack would bring the same page back, so pop to its root.
-                            navController.popBackStack(tab.destination, inclusive = false)
-                        } else {
-                            navController.navigateToTab(tab.destination)
-                        }
-                    },
-                    icon = { Icon(tab.icon, contentDescription = null) },
-                    label = { Text(stringResource(tab.label), style = typo().bodySmall) },
-                    colors =
-                        NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
+                        selected = selected,
+                        onClick = {
+                            if (selected && onTabRoot) {
+                                onReselect(tab.destination::class)
+                            } else if (index == stackTab) {
+                                // Restoring this tab's saved stack would bring the same page back, so pop to its root.
+                                navController.popBackStack(tab.destination, inclusive = false)
+                            } else {
+                                navController.navigateToTab(tab.destination)
+                            }
+                        },
+                        icon = { Icon(tab.icon, contentDescription = null) },
+                        label = { Text(stringResource(tab.label), style = typo().bodySmall) },
+                        colors =
+                            NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
                     )
                 }
             }

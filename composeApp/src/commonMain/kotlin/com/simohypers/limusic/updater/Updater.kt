@@ -124,24 +124,34 @@ object Updater {
         val current = VersionManager.getVersionName()
         // Beta takes the highest of every release, prereleases included. Turned off on an RC, it
         // keeps that RC until a release passes it, as on desktop.
+        val beta = isBeta()
+        // Read the release list for both channels. A newest release can be fresh-install-only or
+        // still waiting for its signed APKs; an older compatible release may still be an update.
         val releases =
-            if (isBeta()) {
-                fetch("/releases")?.let { json.decodeFromString<List<Release>>(it) }.orEmpty()
-            } else {
-                listOfNotNull(fetch("/releases/latest")?.let { json.decodeFromString<Release>(it) })
-            }
+            fetch("/releases?per_page=20")?.let { json.decodeFromString<List<Release>>(it) }.orEmpty()
         val abi = preferredAbi()
         return releases
-            .filter { !it.draft }
+            .filter { !it.draft && (beta || !it.prerelease) }
             .mapNotNull { release ->
                 val version = release.tag.removePrefix("v").takeIf(::isVersion) ?: return@mapNotNull null
                 // Fresh-install APKs are intentionally never offered as in-place updates. They are
                 // debug/fallback builds and may not share the certificate of the installed app.
-                // android-release.yml is the only workflow whose limusic-* assets pass the signing
-                // certificate guard for updates.
+                // New limusic-* assets come from the signing workflow; older VFX MUSIC assets are
+                // accepted only when they are not fresh-install builds. The installer still checks
+                // the actual signing certificate before handing the APK to Android.
                 val apk =
-                    release.assets.firstOrNull { it.name.startsWith("limusic-") && it.name.endsWith("-$abi.apk") }
-                        ?: release.assets.firstOrNull { it.name.startsWith("limusic-") && it.name.endsWith("-universal.apk") }
+                    release.assets.firstOrNull {
+                        !it.name.contains("fresh-install") &&
+                            it.name.startsWith("limusic-") &&
+                            (it.name.endsWith("-$abi.apk") || it.name.endsWith("-universal.apk"))
+                    } ?: release.assets.firstOrNull {
+                        // Older VFX MUSIC releases used this signed universal/ABI naming. The
+                        // fresh-install asset is a debug/fallback build and must never be offered
+                        // as an in-place update because it can have a different signing key.
+                        it.name.startsWith("VFX-MUSIC-v") &&
+                            !it.name.contains("fresh-install") &&
+                            (it.name.endsWith("-$abi.apk") || it.name.endsWith("-universal.apk"))
+                    }
                 // No digest, no install: it is the only check on the download besides the signature.
                 val sha256 = apk?.digest?.removePrefix("sha256:")?.takeIf { it != apk.digest } ?: return@mapNotNull null
                 AvailableUpdate(version, apk.url, sha256.lowercase())

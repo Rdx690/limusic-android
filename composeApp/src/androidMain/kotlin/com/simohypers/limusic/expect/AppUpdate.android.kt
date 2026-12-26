@@ -13,6 +13,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -37,6 +38,8 @@ actual suspend fun downloadAndInstallApk(
         onProgress(1f)
         validateInstall(context, apk)
         install(context, apk)
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         e.message ?: e.toString()
     }

@@ -8,6 +8,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -59,7 +60,7 @@ import kotlin.math.sin
  *   not up from a baseline.
  * - They occupy the middle THIRD of the width: six 6-wide capsules on a 12 pitch, spanning
  *   x 70.8..130.9 of 200. Spreading them across the full box is far too wide.
- * - The fill is a fixed cyan, not a theme colour.
+ * - The fill follows the active theme's primary colour (the source's cyan was only a placeholder).
  * - One loop is 1.44s — seven keyframes, 24 frames apart, at 100fps.
  *
  * The motion lives in animated PATHS (the rectangle is redrawn vertex by vertex each keyframe),
@@ -68,7 +69,7 @@ import kotlin.math.sin
 @Composable
 fun AudioPlayingIndicator(
     modifier: Modifier = Modifier,
-    color: Color = AudioIndicatorCyan,
+    color: Color = MaterialTheme.colorScheme.primary,
     /** Moves only while the player plays: paused, the bars hold where they are. */
     animate: Boolean = playerIsPlaying(),
 ) {
@@ -270,9 +271,6 @@ private fun lerpSmooth(
     from: Float,
     to: Float,
 ): Float = from + (to - from) * t * t * (3f - 2f * t)
-
-/** Fill colour of the source animation (#05EBFF), constant across every keyframe. */
-private val AudioIndicatorCyan = Color(0xFF05EBFF)
 
 private const val AUDIO_COMP_WIDTH = 200f
 private const val AUDIO_COMP_HEIGHT = 150f

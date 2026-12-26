@@ -260,10 +260,10 @@ internal fun MoodHero(
             )
         } else if (artwork != null && isLyricsBlurSupported()) {
             AsyncImage(
-                model = ImageRequest.Builder(LocalPlatformContext.current).data(artwork).size(96).build(),
+                model = ImageRequest.Builder(LocalPlatformContext.current).data(artwork).size(64).build(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().scale(1.2f).blur(36.dp, BlurredEdgeTreatment.Rectangle).alpha(0.5f),
+                modifier = Modifier.fillMaxSize().scale(1.2f).blur(24.dp, BlurredEdgeTreatment.Rectangle).alpha(0.45f),
             )
         }
         Box(Modifier.fillMaxWidth().fillMaxHeight(0.8f).align(Alignment.BottomCenter).background(artworkScrimBrush(background)))

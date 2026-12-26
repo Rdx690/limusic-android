@@ -224,10 +224,10 @@ private fun FeaturedRelease(
         // Below Android 12 there is no blur, and a sharp cover behind the text is just noise.
         if (cover != null && isLyricsBlurSupported()) {
             AsyncImage(
-                model = ImageRequest.Builder(LocalPlatformContext.current).data(cover).size(96).build(),
+                model = ImageRequest.Builder(LocalPlatformContext.current).data(cover).size(64).build(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize().scale(1.2f).blur(40.dp).alpha(0.7f),
+                modifier = Modifier.matchParentSize().scale(1.2f).blur(24.dp).alpha(0.58f),
             )
         }
         Box(

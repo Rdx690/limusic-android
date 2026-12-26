@@ -4,8 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,9 +29,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -70,20 +66,20 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .shadow(6.dp, rounded(12.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.96f),
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.16f + fluidOffset * 0.08f),
-                            Color.White.copy(alpha = 0.78f),
+                .fluidGlass(
+                    shape = rounded(18.dp),
+                    elevation = 10.dp,
+                    brush =
+                        Brush.linearGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.16f + fluidOffset * 0.08f),
+                                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.82f),
+                            ),
+                            Offset(-320f + fluidOffset * 240f, 0f),
+                            Offset(520f + fluidOffset * 240f, 0f),
                         ),
-                        Offset(-320f + fluidOffset * 240f, 0f),
-                        Offset(520f + fluidOffset * 240f, 0f),
-                    ),
-                    rounded(12.dp),
                 )
-                .border(1.dp, Color.White.copy(alpha = 0.92f), rounded(12.dp))
                 .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -98,7 +94,7 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
                             update.version,
                         ),
                         style = typo().labelLarge,
-                        color = Color(0xFF17131F),
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         if (progress != null && progress < 1f) {
@@ -107,7 +103,7 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
                             stringResource(Res.string.update_closes_to_install)
                         },
                         style = typo().bodySmall,
-                        color = Color(0xFF625A70),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 if (progress == null) {
@@ -116,7 +112,7 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
                         colors =
                             ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.94f),
-                                contentColor = Color.White,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.24f)),
                         contentPadding = PaddingValues(horizontal = 16.dp),
@@ -128,7 +124,7 @@ fun UpdateBanner(modifier: Modifier = Modifier) {
                         Icon(
                             LimusicIcons.Close,
                             contentDescription = stringResource(Res.string.close),
-                            tint = Color(0xFF625A70),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
                     }

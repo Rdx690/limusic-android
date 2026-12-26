@@ -373,7 +373,7 @@ private fun TopResultCard(
         // the card. Without blur (Android 11 and older) the plain card is the design.
         if (thumbnail != null && isLyricsBlurSupported()) {
             AsyncImage(
-                model = ImageRequest.Builder(LocalPlatformContext.current).data(thumbnail).size(96).build(),
+                model = ImageRequest.Builder(LocalPlatformContext.current).data(thumbnail).size(64).build(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier =
@@ -383,7 +383,7 @@ private fun TopResultCard(
                             scaleX = 1.25f
                             scaleY = 1.25f
                             alpha = 0.6f
-                        }.blur(40.dp),
+                        }.blur(24.dp),
             )
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to card.copy(alpha = 0.3f), 0.5f to card.copy(alpha = 0.75f), 1f to card)))
         }

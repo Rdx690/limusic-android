@@ -23,7 +23,8 @@ enum class ThemePreset(
     // And its own corner radius, desktop's --radius in dp (1rem = 16).
     val radius: Float = DEFAULT_RADIUS,
 ) {
-    DEFAULT("Default"),
+    DEFAULT("VFX Classic"),
+    FLUID_FLUX("Fluid Flux", FluidFluxLight, FluidFluxDark, body = AppFont.OUTFIT, heading = AppFont.OUTFIT, radius = 18f),
     CATPPUCCIN("Catppuccin", CatppuccinLight, CatppuccinDark, body = AppFont.MONTSERRAT, heading = AppFont.MONTSERRAT, radius = 5.6f),
     CAFFEINE("Caffeine", CaffeineLight, CaffeineDark, body = AppFont.SYSTEM, heading = AppFont.SYSTEM, radius = 8f),
     NEON("Neon", NeonLight, NeonDark, body = AppFont.OUTFIT, heading = AppFont.OUTFIT, radius = 8f),
@@ -41,7 +42,7 @@ const val DEFAULT_RADIUS = 12f
  */
 @Serializable
 data class Appearance(
-    val theme: ThemePreset = ThemePreset.DEFAULT,
+    val theme: ThemePreset = ThemePreset.FLUID_FLUX,
     // "RRGGBB", [WALLPAPER], or null for the theme's own accent.
     val accent: String? = null,
     // Hue (HCT, 0-360) of the Default theme's greys.
@@ -79,7 +80,8 @@ data class Appearance(
 
         /**
          * The stored JSON, or the pre-presets settings carried over: a custom colour stays the
-         * accent, Wallpaper stays the wallpaper accent, on the Default theme.
+         * accent, Wallpaper stays the wallpaper accent, on Fluid Flux. An explicitly stored
+         * VFX Classic preset is left untouched.
          */
         fun parse(
             raw: String?,

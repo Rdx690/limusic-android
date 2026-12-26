@@ -4,6 +4,11 @@ import com.simohypers.limusic.ui.theme.rounded
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -108,6 +113,7 @@ import com.simohypers.limusic.extension.isScrollingUp
 import com.simohypers.limusic.extension.ultraThinBarStyle
 import com.simohypers.limusic.getPlatform
 import com.simohypers.limusic.ui.component.CenterLoadingBox
+import com.simohypers.limusic.ui.component.fluidGlass
 import com.simohypers.limusic.ui.component.Chip
 import com.simohypers.limusic.ui.component.EndOfPage
 import com.simohypers.limusic.ui.component.HomeDiscoverSection
@@ -641,21 +647,38 @@ fun HomeScreen(
 /** Small, non-blocking brand surface above the live shelves: no network data or playback state. */
 @Composable
 private fun VfxBrandHero() {
+    // One small, slow sheen gives the brand a fluid character without animating a full-screen blur.
+    val sheenTransition = rememberInfiniteTransition(label = "vfxBrandSheen")
+    val sheen by
+        sheenTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec =
+                infiniteRepeatable(
+                    animation = tween(6500, easing = LinearEasing),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+            label = "vfxBrandSheenPhase",
+        )
     Column(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(rounded(20.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.34f),
-                            MaterialTheme.colorScheme.secondary.copy(alpha = 0.20f),
-                            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
+                .fluidGlass(
+                    shape = rounded(20.dp),
+                    elevation = 8.dp,
+                    brush =
+                        Brush.linearGradient(
+                            colors =
+                                listOf(
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.30f + sheen * 0.08f),
+                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.18f + (1f - sheen) * 0.08f),
+                                    MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                                ),
+                            start = Offset(-180f + sheen * 120f, 0f),
+                            end = Offset(520f + sheen * 120f, 0f),
                         ),
-                    ),
                 )
-                .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f), rounded(20.dp))
                 .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
@@ -665,12 +688,12 @@ private fun VfxBrandHero() {
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            text = "SOURAJITVFX  •  MUSIC VAULT",
+            text = "FLUID FLUX  •  SOURAJITVFX",
             style = typo().labelMedium,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            text = "Your next sound, already in the flow.",
+            text = "Glass motion. Your next sound, already in the flow.",
             style = typo().bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -784,18 +807,19 @@ private fun HomeBackdrop(
     val primary = MaterialTheme.colorScheme.primary
     Box(modifier) {
         if (cover != null) {
-            // 96px: a 40dp blur throws every detail above a few pixels away anyway.
+            // A tiny source is enough for an ambient backdrop; the smaller decode and blur radius
+            // keep scrolling smooth on low-end phones.
             AsyncImage(
                 model =
                     ImageRequest
                         .Builder(LocalPlatformContext.current)
                         .data(cover)
-                        .size(96)
+                        .size(64)
                         .crossfade(true)
                         .build(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().blur(40.dp).alpha(.7f),
+                modifier = Modifier.fillMaxSize().blur(24.dp).alpha(.58f),
             )
         } else {
             Box(

@@ -428,7 +428,7 @@ internal fun Palette.scheme(isDark: Boolean): ColorScheme {
     val base = if (isDark) darkColorScheme() else lightColorScheme()
     return base
         .copy(
-            secondary = Color(mutedForeground),
+            secondary = secondaryForeground?.let(::Color) ?: Color(mutedForeground),
             onSecondary = bg,
             secondaryContainer = Color(secondary),
             onSecondaryContainer = Color(onSecondary),

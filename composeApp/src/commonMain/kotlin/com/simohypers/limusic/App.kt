@@ -185,9 +185,12 @@ fun App(
                     NotificationDestination,
                 )
             } else if (data.scheme == "limusic" && data.host == "update") {
-                // The update notification: show the banner, even with the banner switch off.
+                // The notification says “Tap to install”: check again (the release may have changed)
+                // and start the verified download/install flow instead of merely showing a banner.
+                // Android still requires the system installer's confirmation on supported versions.
                 viewModel.setIntent(null)
-                runCatching { Updater.checkNow() }
+                val update = runCatching { Updater.checkNow() }.getOrNull()
+                if (update != null) Updater.install()
             } else if (data.scheme == "limusic" && data.host == "discord-auth") {
                 // Discord's authorize page sends the user back here with ?code=&state= (or ?error=).
                 viewModel.setIntent(null)

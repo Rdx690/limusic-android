@@ -1,9 +1,12 @@
 package com.simohypers.limusic.ui.navigation.graph
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,6 +28,9 @@ import com.simohypers.limusic.ui.screen.library.MixForYouScreen
 import com.simohypers.limusic.ui.screen.other.SearchScreen
 import com.simohypers.limusic.ui.screen.player.FullscreenPlayer
 
+private val FluxNavigationSlide = tween<IntOffset>(280, easing = FastOutSlowInEasing)
+private val FluxNavigationFade = tween<Float>(180)
+
 @Composable
 @ExperimentalMaterial3Api
 @ExperimentalFoundationApi
@@ -45,21 +51,21 @@ fun AppNavigationGraph(
         // page has no place in the bar.
         enterTransition = {
             when (val dir = tabDirection(initialState.destination, targetState.destination)) {
-                0 -> fadeIn()
-                else -> fadeIn() + slideInHorizontally { it * dir }
+                0 -> fadeIn(FluxNavigationFade) + slideInHorizontally(FluxNavigationSlide) { it / 10 }
+                else -> fadeIn(FluxNavigationFade) + slideInHorizontally(FluxNavigationSlide) { it * dir / 8 }
             }
         },
         exitTransition = {
             when (val dir = tabDirection(initialState.destination, targetState.destination)) {
-                0 -> fadeOut()
-                else -> fadeOut() + slideOutHorizontally { -it * dir }
+                0 -> fadeOut(FluxNavigationFade) + slideOutHorizontally(FluxNavigationSlide) { -it / 10 }
+                else -> fadeOut(FluxNavigationFade) + slideOutHorizontally(FluxNavigationSlide) { -it * dir / 8 }
             }
         },
         popEnterTransition = {
-            fadeIn() + slideInHorizontally { -it }
+            fadeIn(FluxNavigationFade) + slideInHorizontally(FluxNavigationSlide) { -it / 8 }
         },
         popExitTransition = {
-            fadeOut() + slideOutHorizontally { it }
+            fadeOut(FluxNavigationFade) + slideOutHorizontally(FluxNavigationSlide) { it / 8 }
         },
     ) {
         // Bottom bar destinations

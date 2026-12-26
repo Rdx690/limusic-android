@@ -31,8 +31,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import multiplatform.network.cmptoast.AppContext
+import okhttp3.ConnectionPool
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
-import okio.FileSystem
+import okio.Path.Companion.toPath
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.component.KoinComponent
@@ -45,6 +47,7 @@ import com.simohypers.limusic.crashlytics.configCrashlytics
 import com.simohypers.limusic.lastfm.configLastfm
 import java.io.File
 import java.lang.reflect.Field
+import java.util.concurrent.TimeUnit
 
 class LimusicApplication :
     Application(),
@@ -54,6 +57,21 @@ class LimusicApplication :
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val dataStoreManager: DataStoreManager by inject()
     private lateinit var autoBackupScheduler: AutoBackupScheduler
+
+    /** One bounded client for artwork requests; a new OkHttpClient per fetch leaked threads/pools. */
+    private val imageHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectionPool(ConnectionPool(4, 5, TimeUnit.MINUTES))
+            .dispatcher(
+                Dispatcher().apply {
+                    maxRequests = 8
+                    maxRequestsPerHost = 4
+                },
+            ).connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .build()
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -116,14 +134,26 @@ class LimusicApplication :
             .restartActivity(MainActivity::class.java) // default: null (your app's launch activity)
             .apply()
 
-        @SuppressLint("DiscouragedPrivateApi")
-        val field: Field = CursorWindow::class.java.getDeclaredField("sCursorWindowSize")
-        field.isAccessible = true
-        val expectSize = 100 * 1024 * 1024
-        field.set(null, expectSize)
+        configureCursorWindow()
 
         AppContext.apply {
             set(applicationContext)
+        }
+    }
+
+    /**
+     * Some devices need a larger Binder cursor window for restored queues. Hidden-API reflection
+     * is not available everywhere, so keep the existing compatibility size but never make a
+     * restricted device fail during application startup.
+     */
+    @SuppressLint("DiscouragedPrivateApi")
+    private fun configureCursorWindow() {
+        runCatching {
+            val field: Field = CursorWindow::class.java.getDeclaredField("sCursorWindowSize")
+            field.isAccessible = true
+            field.set(null, 100 * 1024 * 1024)
+        }.onFailure { error ->
+            Logger.w("App", "CursorWindow size unavailable on this device: ${error.message}")
         }
     }
 
@@ -142,9 +172,7 @@ class LimusicApplication :
                     add(NetworkFirstInterceptor { imageLoader })
                     add(
                         OkHttpNetworkFetcherFactory(
-                            callFactory = {
-                                OkHttpClient()
-                            },
+                            callFactory = { imageHttpClient },
                         ),
                     )
                 }.diskCachePolicy(CachePolicy.ENABLED)
@@ -152,8 +180,9 @@ class LimusicApplication :
                 .diskCache(
                     DiskCache
                         .Builder()
-                        .directory(FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "image_cache")
-                        .maxSizeBytes(512L * 1024 * 1024)
+                        // App-private cache survives normal temp cleanup and is bounded to 256 MB.
+                        .directory(context.cacheDir.absolutePath.toPath() / "image_cache")
+                        .maxSizeBytes(256L * 1024 * 1024)
                         .build(),
                 ).crossfade(true)
                 .build()

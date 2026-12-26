@@ -4,9 +4,12 @@ import limusic.composeapp.generated.resources.Res
 import limusic.composeapp.generated.resources.waiting_for_network
 import org.jetbrains.compose.resources.stringResource
 import com.simohypers.limusic.ui.theme.rounded
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -33,7 +36,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,6 +80,12 @@ fun LimusicMiniPlayer(
     val song = nowPlaying?.songEntity
     val remoteDevice = rememberRemoteDevice()
     val progress = if (timeline.total > 0L && timeline.current >= 0L) timeline.current.toFloat() / timeline.total else 0f
+    val animatedProgress by
+        animateFloatAsState(
+            targetValue = progress.coerceIn(0f, 1f),
+            animationSpec = tween(240, easing = LinearEasing),
+            label = "miniPlayerProgress",
+        )
     val scope = rememberCoroutineScope()
     val offsetX = remember { Animatable(0f) }
     val onBackground = MaterialTheme.colorScheme.onSurface
@@ -85,17 +93,7 @@ fun LimusicMiniPlayer(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(rounded(10.dp))
-            .background(
-                Brush.horizontalGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
-                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.14f),
-                    ),
-                ),
-            )
-            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f), rounded(10.dp))
+            .fluidGlass(shape = rounded(22.dp), elevation = 8.dp)
             .clickable(onClick = onOpen)
             .pointerInput(Unit) {
                 var dragged = 0f
@@ -197,17 +195,24 @@ fun LimusicMiniPlayer(
             Box(
                 Modifier
                     .size(38.dp)
+                    .fluxPress()
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.primary)
                     .clickable { sharedViewModel.onUIEvent(UIEvent.PlayPause) },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = if (control.isPlaying) LimusicIcons.Pause else LimusicIcons.PlayArrow,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(22.dp),
-                )
+                Crossfade(
+                    targetState = control.isPlaying,
+                    animationSpec = tween(180),
+                    label = "miniPlayerPlayPause",
+                ) { playing ->
+                    Icon(
+                        imageVector = if (playing) LimusicIcons.Pause else LimusicIcons.PlayArrow,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
             }
             IconButton(onClick = { sharedViewModel.onUIEvent(UIEvent.Next) }, enabled = control.isNextAvailable) {
                 Icon(
@@ -226,7 +231,7 @@ fun LimusicMiniPlayer(
         ) {
             Box(
                 Modifier
-                    .fillMaxWidth(progress.coerceIn(0f, 1f))
+                    .fillMaxWidth(animatedProgress)
                     .fillMaxHeight()
                     .background(MaterialTheme.colorScheme.primary),
             )

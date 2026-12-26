@@ -13,7 +13,7 @@ class AppearanceTest {
     fun oldColourSettingsCarryOver() {
         val custom = Appearance.parse(null, DataStoreManager.THEME_COLOR_CUSTOM, "FF9B72CF")
         assertEquals("9B72CF", custom.accent)
-        assertEquals(ThemePreset.DEFAULT, custom.theme)
+        assertEquals(ThemePreset.FLUID_FLUX, custom.theme)
         assertEquals(Appearance.WALLPAPER, Appearance.parse(null, DataStoreManager.THEME_COLOR_WALLPAPER, "FFA50036").accent)
         assertNull(Appearance.parse(null, DataStoreManager.THEME_COLOR_DEFAULT, "FFA50036").accent)
     }
@@ -22,9 +22,9 @@ class AppearanceTest {
     fun storedPicksWinAndSurviveUnknownValues() {
         val picked = Appearance(theme = ThemePreset.NEON, accent = "2563EB", radius = 12f, fontFiles = listOf("/f/a.ttf"))
         assertEquals(picked, Appearance.parse(Appearance.encode(picked), DataStoreManager.THEME_COLOR_CUSTOM, "FF000000"))
-        // A preset this build doesn't know falls back to Default instead of dropping everything.
+        // A preset this build doesn't know falls back to Fluid Flux instead of dropping everything.
         val future = Appearance.parse("""{"theme":"TOKYO_NIGHT","accent":"16A34A"}""", DataStoreManager.THEME_COLOR_DEFAULT, "")
-        assertEquals(ThemePreset.DEFAULT, future.theme)
+        assertEquals(ThemePreset.FLUID_FLUX, future.theme)
         assertEquals("16A34A", future.accent)
     }
 
@@ -33,6 +33,23 @@ class AppearanceTest {
         val picked = Appearance(ThemePreset.CATPPUCCIN, "E11D48", 200f, 3f, "OUTFIT", null, listOf("/f/a.ttf"))
         assertEquals(Appearance(ThemePreset.CATPPUCCIN, fontFiles = listOf("/f/a.ttf")), picked.reset())
         assertEquals(true, picked.reset().isPlain)
+    }
+
+    @Test
+    fun fluidFluxIsFreshDefaultAndKeepsItsSecondaryAccent() {
+        val appearance = Appearance()
+        assertEquals(ThemePreset.FLUID_FLUX, appearance.theme)
+        val dark = themeScheme(appearance, isDark = true, wallpaper = null)
+        assertEquals(Color(0xFF9B8CFF), dark.primary)
+        assertEquals(Color(0xFF67E8F9), dark.secondary)
+        val light = themeScheme(appearance, isDark = false, wallpaper = null)
+        assertEquals(Color(0xFF087F8C), light.secondary)
+    }
+
+    @Test
+    fun explicitClassicPresetIsNotOverwrittenDuringMigration() {
+        val classic = Appearance.parse("""{"theme":"DEFAULT"}""", DataStoreManager.THEME_COLOR_DEFAULT, "")
+        assertEquals(ThemePreset.DEFAULT, classic.theme)
     }
 
     @Test

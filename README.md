@@ -7,7 +7,7 @@
 **A native Android YouTube Music client. Kotlin + Jetpack Compose, ad-free.**
 
 <p align="center">
-  <a href="https://github.com/SimoHypers/limusic-android/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/SimoHypers/limusic-android?display_name=release&style=for-the-badge&color=a10935"></a>
+  <a href="https://github.com/Rdx690/limusic-android/releases/latest"><img alt="GitHub Release" src="https://img.shields.io/github/v/release/Rdx690/limusic-android?display_name=release&style=for-the-badge&color=a10935"></a>
   <img alt="License" src="https://img.shields.io/github/license/SimoHypers/limusic-android?style=for-the-badge&color=1881cc">
   <a href="https://limusic.app"><img alt="Website" src="https://img.shields.io/badge/WEBSITE-limusic-e5486e?style=for-the-badge"></a>
   <a href="https://ko-fi.com/simohypers"><img alt="Support on Ko-fi" src="https://img.shields.io/badge/KO--FI-support-ff5e5b?style=for-the-badge&logo=kofi&logoColor=white"></a>
@@ -43,7 +43,7 @@ This repository includes the **VFX MUSIC** build by **SOURAJITVFX**: the supplie
 - **Music videos**: optional, the video plays instead of the cover
 - **Three player styles**: Limusic's Classic, Material 3 Expressive and Apple Music, with Apple Music's animated artwork where a song has it
 - **Colors from the cover**: the playing artwork tints the whole app
-- **Themes**: Default, Catppuccin, Caffeine, AMOLED, Neon and Material You, light or dark, with your own accent, fonts and corner roundness
+- **Themes**: Fluid Flux, VFX Classic, Catppuccin, Caffeine, AMOLED, Neon and Material You, light or dark, with your own accent, fonts and corner roundness
 - **Sound**: loudness normalization, crossfade (beta), a ten-band equalizer, playback speed and pitch, and a sleep timer
 - **Last.fm scrobbling**: approve once in the browser, then a live card shows what each play scrobbles as, with timing settings and rules that clean up titles
 - **Discord Rich Presence**: sign in with Discord, then tap the live card preview to choose what it shows
@@ -84,7 +84,7 @@ This repository includes the **VFX MUSIC** build by **SOURAJITVFX**: the supplie
 <h2 align="center">Download & Install</h2>
 
 <p align="center">
-  <a href="https://github.com/SimoHypers/limusic-android/releases/latest">
+  <a href="https://github.com/Rdx690/limusic-android/releases/latest">
     <img src="https://img.shields.io/badge/GitHub_Releases-100000?style=for-the-badge&logo=github&logoColor=white" height="40">
   </a>
 </p>
