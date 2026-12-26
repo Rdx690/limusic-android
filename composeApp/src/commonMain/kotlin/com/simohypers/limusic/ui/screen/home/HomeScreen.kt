@@ -114,6 +114,7 @@ import com.simohypers.limusic.ui.component.HomeDiscoverSection
 import com.simohypers.limusic.ui.component.HomeItem
 import com.simohypers.limusic.ui.component.HomeItemContentPlaylist
 import com.simohypers.limusic.ui.component.HomeShimmer
+import com.simohypers.limusic.ui.component.homeEdgeSwipe
 import com.simohypers.limusic.ui.component.ItemArtistChart
 import com.simohypers.limusic.ui.component.ListenTogetherIconButton
 import com.simohypers.limusic.ui.component.LocalHomeCardSize
@@ -123,6 +124,7 @@ import com.simohypers.limusic.ui.component.OfflineErrorState
 import com.simohypers.limusic.ui.component.QuickPicksItem
 import com.simohypers.limusic.ui.component.RippleIconButton
 import com.simohypers.limusic.ui.component.homeCardAspectRatio
+import com.simohypers.limusic.ui.component.navigateToTab
 import com.simohypers.limusic.ui.component.rememberHolderPainter
 import com.simohypers.limusic.ui.icon.Settings
 import com.simohypers.limusic.ui.icon.LimusicIcons
@@ -131,7 +133,9 @@ import com.simohypers.limusic.ui.navigation.destination.home.HomeDestination
 import com.simohypers.limusic.ui.navigation.destination.home.ListenTogetherDestination
 import com.simohypers.limusic.ui.navigation.destination.home.MoodDestination
 import com.simohypers.limusic.ui.navigation.destination.home.SettingsDestination
+import com.simohypers.limusic.ui.navigation.destination.library.LibraryDestination
 import com.simohypers.limusic.ui.navigation.destination.library.LibraryDynamicPlaylistDestination
+import com.simohypers.limusic.ui.navigation.destination.search.SearchDestination
 import com.simohypers.limusic.ui.navigation.destination.list.ArtistDestination
 import com.simohypers.limusic.ui.navigation.destination.list.PlaylistDestination
 import com.simohypers.limusic.ui.navigation.destination.list.PodcastDestination
@@ -366,7 +370,14 @@ fun HomeScreen(
 //        )
 //    }
 
-    Box {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .homeEdgeSwipe(
+                onSwipeLeft = { navController.navigateToTab(SearchDestination) },
+                onSwipeRight = { navController.navigateToTab(LibraryDestination) },
+            ),
+    ) {
         PullToRefreshBox(
             modifier =
                 Modifier
