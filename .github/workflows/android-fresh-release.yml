@@ -12,6 +12,11 @@ on:
         required: false
         default: false
         type: boolean
+      mark_latest:
+        description: Mark the release as Latest after attaching the APK
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -83,7 +88,9 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           gh release upload "$TAG" out/VFX-MUSIC-v${VERSION}-fresh-install-universal.apk --clobber --repo "$GITHUB_REPOSITORY"
-          gh release edit "$TAG" --latest --repo "$GITHUB_REPOSITORY"
+          if [ "${{ inputs.mark_latest }}" = "true" ]; then
+            gh release edit "$TAG" --latest --repo "$GITHUB_REPOSITORY"
+          fi
 
       - name: Keep the APK on a dry run
         if: ${{ inputs.dry_run }}
