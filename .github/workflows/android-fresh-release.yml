@@ -7,6 +7,11 @@ on:
         description: Existing release tag to build (for a fresh install)
         required: true
         type: string
+      dry_run:
+        description: Build the APK and keep it as a workflow artifact without attaching it to a release
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -29,8 +34,12 @@ jobs:
         run: |
           VERSION="$(sed -n 's/^version-name *= *"\(.*\)"/\1/p' gradle/libs.versions.toml)"
           if [ "v$VERSION" != "${{ inputs.tag }}" ]; then
-            echo "::error::version-name is $VERSION but the tag is ${{ inputs.tag }}"
-            exit 1
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              echo "::warning::dry run: built ref is ${{ inputs.tag }} but version-name is $VERSION"
+            else
+              echo "::error::version-name is $VERSION but the tag is ${{ inputs.tag }}"
+              exit 1
+            fi
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
@@ -57,6 +66,7 @@ jobs:
           :androidApp:assembleDebug
 
       - name: Prepare and attach APK
+        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
@@ -71,3 +81,11 @@ jobs:
           gh release upload "$TAG" out/VFX-MUSIC-v${VERSION}-fresh-install-universal.apk --clobber --repo "$GITHUB_REPOSITORY"
           gh release edit "$TAG" --latest --repo "$GITHUB_REPOSITORY"
           ls -lh out
+
+      - name: Keep the APK on a dry run
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: limusic-fresh-install-${{ inputs.tag }}
+          path: out/*.apk
+          retention-days: 3
