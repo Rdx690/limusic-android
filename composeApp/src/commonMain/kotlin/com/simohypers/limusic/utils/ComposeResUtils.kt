@@ -14,6 +14,7 @@ import limusic.composeapp.generated.resources.time_out_check_internet_connection
 import limusic.composeapp.generated.resources.youtube_write_failed
 import limusic.composeapp.generated.resources.update_notification_channel
 import limusic.composeapp.generated.resources.update_notification_text
+import limusic.composeapp.generated.resources.update_notification_fresh_install_text
 import limusic.composeapp.generated.resources.update_notification_title
 
 object ComposeResUtils {
@@ -54,6 +55,10 @@ object ComposeResUtils {
                 getString(Res.string.update_notification_text)
             }
 
+            StringType.UPDATE_NOTIFICATION_FRESH_INSTALL_TEXT -> {
+                getString(Res.string.update_notification_fresh_install_text)
+            }
+
             StringType.UPDATE_NOTIFICATION_CHANNEL -> {
                 getString(Res.string.update_notification_channel)
             }
@@ -85,6 +90,7 @@ object ComposeResUtils {
         NEW_ALBUMS,
         UPDATE_NOTIFICATION_TITLE,
         UPDATE_NOTIFICATION_TEXT,
+        UPDATE_NOTIFICATION_FRESH_INSTALL_TEXT,
         UPDATE_NOTIFICATION_CHANNEL,
         YOUTUBE_WRITE_FAILED,
         HOST_CONTROLS_PLAYBACK,

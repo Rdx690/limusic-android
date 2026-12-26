@@ -197,6 +197,7 @@
     <string name="update_notification_description">Get a notification when a new version is out, even while Limusic is closed.</string>
     <string name="update_notification_title">VFX MUSIC %1$s is available</string>
     <string name="update_notification_text">SOURAJITVFX update is ready. Tap to install.</string>
+    <string name="update_notification_fresh_install_text">Fresh install only. Tap to view the release.</string>
     <string name="update_notification_channel">VFX MUSIC updates</string>
     <string name="whats_new">What's new</string>
     <string name="whats_new_version">Version %1$s</string>

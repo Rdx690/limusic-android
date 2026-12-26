@@ -17,7 +17,9 @@ import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -39,11 +41,13 @@ import java.util.concurrent.TimeUnit
 private const val TAG = "UpdateCheckWorker"
 private const val CHANNEL_ID = "app_updates"
 private const val NOTIFICATION_ID = 7001
+private const val IMMEDIATE_WORK_NAME = "Update check now"
 
 /**
- * Checks for updates while the app is closed. A foreground app uses the in-app banner instead.
- * Network/parser failures are retried with WorkManager backoff instead of being mistaken for “no
- * update” and silently skipped for another six hours.
+ * Checks for updates while the app is closed. A foreground app uses the in-app banner for ordinary
+ * signed updates. Fresh-install release alerts are still shown in the foreground because they have
+ * no safe in-app install path. Network/parser failures are retried with WorkManager backoff instead
+ * of being mistaken for “no update” and silently skipped for another six hours.
  */
 class UpdateCheckWorker(
     context: Context,
@@ -67,18 +71,21 @@ class UpdateCheckWorker(
             }
             val process = ActivityManager.RunningAppProcessInfo()
             ActivityManager.getMyMemoryState(process)
-            if (process.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
-                return@withContext Result.success()
-            }
+            val foreground = process.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
             val update =
                 try {
-                    Updater.findUpdate()
+                    // Background alerts include clearly marked fresh-install prereleases. The
+                    // in-app installer still uses the default safe findUpdate() path.
+                    Updater.findUpdate(includeFreshInstall = true)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Logger.e(TAG, "Update check failed; will retry", e)
                     return@withContext Result.retry()
                 } ?: return@withContext Result.success()
+            // Ordinary updates already have an in-app banner in the foreground. A fresh-install
+            // release cannot be installed in place, so do not hide its release-page alert either.
+            if (foreground && !update.freshInstall) return@withContext Result.success()
             if (dataStoreManager.notifiedUpdate.first() == update.version) return@withContext Result.success()
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -93,17 +100,31 @@ class UpdateCheckWorker(
                     }
                 applicationContext.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
             }
+            val openIntent =
+                if (update.freshInstall) {
+                    // A debug/fresh-install APK cannot replace the production-signed app. Open the
+                    // release page instead of sending the user into a guaranteed failed install.
+                    Intent(Intent.ACTION_VIEW, (update.releaseUrl ?: update.apkUrl).toUri())
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                } else {
+                    Intent(applicationContext, MainActivity::class.java)
+                        .setData("limusic://update".toUri())
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                }
             val open =
                 PendingIntent.getActivity(
                     applicationContext,
                     NOTIFICATION_ID,
-                    Intent(applicationContext, MainActivity::class.java)
-                        .setData("limusic://update".toUri())
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                    openIntent,
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
             val title = ComposeResUtils.getResString(StringType.UPDATE_NOTIFICATION_TITLE, update.version)
-            val text = ComposeResUtils.getResString(StringType.UPDATE_NOTIFICATION_TEXT)
+            val text =
+                if (update.freshInstall) {
+                    ComposeResUtils.getResString(StringType.UPDATE_NOTIFICATION_FRESH_INSTALL_TEXT)
+                } else {
+                    ComposeResUtils.getResString(StringType.UPDATE_NOTIFICATION_TEXT)
+                }
             val notification =
                 NotificationCompat
                     .Builder(applicationContext, CHANNEL_ID)
@@ -129,21 +150,35 @@ class UpdateCheckWorker(
 
     companion object {
         fun schedule(context: Context) {
+            val constraints =
+                Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .setRequiresBatteryNotLow(true)
+                    .build()
+            val workManager = WorkManager.getInstance(context)
             val request =
                 PeriodicWorkRequestBuilder<UpdateCheckWorker>(6L, TimeUnit.HOURS)
-                    .setConstraints(
-                        Constraints.Builder()
-                            .setRequiredNetworkType(NetworkType.CONNECTED)
-                            .setRequiresBatteryNotLow(true)
-                            .build(),
-                    ).setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15L, TimeUnit.MINUTES)
+                    .setConstraints(constraints)
+                    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15L, TimeUnit.MINUTES)
                     .build()
             // Activity recreation must not postpone the next check. Keep the existing periodic
             // request instead of replacing it every time MainActivity is created.
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            workManager.enqueueUniquePeriodicWork(
                 "Update check",
                 ExistingPeriodicWorkPolicy.KEEP,
                 request,
+            )
+            // A periodic request first runs after its interval. Also check promptly after launch so
+            // a newly published release does not leave the user waiting six hours for the alert.
+            val immediate =
+                OneTimeWorkRequestBuilder<UpdateCheckWorker>()
+                    .setConstraints(constraints)
+                    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15L, TimeUnit.MINUTES)
+                    .build()
+            workManager.enqueueUniqueWork(
+                IMMEDIATE_WORK_NAME,
+                ExistingWorkPolicy.KEEP,
+                immediate,
             )
         }
     }

@@ -43,6 +43,9 @@ data class AvailableUpdate(
     val version: String,
     val apkUrl: String,
     val sha256: String,
+    /** True when the APK is a debug/fresh-install build, not an in-place update candidate. */
+    val freshInstall: Boolean = false,
+    val releaseUrl: String? = null,
 )
 
 data class UpdateState(
@@ -65,6 +68,7 @@ private data class Release(
     val prerelease: Boolean = false,
     val body: String? = null,
     @SerialName("published_at") val publishedAt: String? = null,
+    @SerialName("html_url") val htmlUrl: String? = null,
     val assets: List<Asset> = emptyList(),
 )
 
@@ -119,8 +123,13 @@ object Updater {
             else -> isPrerelease(VersionManager.getVersionName())
         }
 
-    /** The newest release above this build that has an APK for this phone, or null. */
-    suspend fun findUpdate(): AvailableUpdate? {
+    /**
+     * The newest release above this build that has an APK for this phone, or null.
+     *
+     * [includeFreshInstall] is intended for background release alerts. It also admits public
+     * fresh-install prereleases, but marks them so callers never attempt an in-place install.
+     */
+    suspend fun findUpdate(includeFreshInstall: Boolean = false): AvailableUpdate? {
         val current = VersionManager.getVersionName()
         // Beta takes the highest of every release, prereleases included. Turned off on an RC, it
         // keeps that RC until a release passes it, as on desktop.
@@ -131,7 +140,11 @@ object Updater {
             fetch("/releases?per_page=20")?.let { json.decodeFromString<List<Release>>(it) }.orEmpty()
         val abi = preferredAbi()
         return releases
-            .filter { !it.draft && (beta || !it.prerelease) }
+            .filter { release ->
+                !release.draft &&
+                    (beta || !release.prerelease ||
+                        (includeFreshInstall && release.assets.any { it.name.contains("fresh-install") }))
+            }
             .mapNotNull { release ->
                 val version = release.tag.removePrefix("v").takeIf(::isVersion) ?: return@mapNotNull null
                 // Fresh-install APKs are intentionally never offered as in-place updates. They are
@@ -139,22 +152,39 @@ object Updater {
                 // New limusic-* assets come from the signing workflow; older VFX MUSIC assets are
                 // accepted only when they are not fresh-install builds. The installer still checks
                 // the actual signing certificate before handing the APK to Android.
-                val apk =
+                val installableApk =
                     release.assets.firstOrNull {
                         !it.name.contains("fresh-install") &&
                             it.name.startsWith("limusic-") &&
                             (it.name.endsWith("-$abi.apk") || it.name.endsWith("-universal.apk"))
                     } ?: release.assets.firstOrNull {
-                        // Older VFX MUSIC releases used this signed universal/ABI naming. The
-                        // fresh-install asset is a debug/fallback build and must never be offered
-                        // as an in-place update because it can have a different signing key.
+                        // Older VFX MUSIC releases used this signed universal/ABI naming.
                         it.name.startsWith("VFX-MUSIC-v") &&
                             !it.name.contains("fresh-install") &&
                             (it.name.endsWith("-$abi.apk") || it.name.endsWith("-universal.apk"))
                     }
-                // No digest, no install: it is the only check on the download besides the signature.
-                val sha256 = apk?.digest?.removePrefix("sha256:")?.takeIf { it != apk.digest } ?: return@mapNotNull null
-                AvailableUpdate(version, apk.url, sha256.lowercase())
+                val freshInstallApk =
+                    if (includeFreshInstall) {
+                        release.assets.firstOrNull {
+                            it.name.contains("fresh-install") &&
+                                (it.name.startsWith("limusic-") || it.name.startsWith("VFX-MUSIC-v")) &&
+                                it.name.endsWith(".apk") &&
+                                !it.digest.isNullOrBlank()
+                        }
+                    } else {
+                        null
+                    }
+                val apk = installableApk ?: freshInstallApk ?: return@mapNotNull null
+                // No digest, no install/alert: it is the only check on the download besides the signature.
+                val digest = apk.digest
+                val sha256 = digest?.removePrefix("sha256:")?.takeIf { it != digest } ?: return@mapNotNull null
+                AvailableUpdate(
+                    version = version,
+                    apkUrl = apk.url,
+                    sha256 = sha256.lowercase(),
+                    freshInstall = apk.name.contains("fresh-install"),
+                    releaseUrl = release.htmlUrl,
+                )
             }.maxWithOrNull { a, b -> compareVersions(a.version, b.version) }
             ?.takeIf { compareVersions(it.version, current) > 0 }
     }

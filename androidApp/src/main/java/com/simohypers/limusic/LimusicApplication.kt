@@ -24,6 +24,7 @@ import com.simohypers.limusic.domain.manager.DataStoreManager
 import com.simohypers.limusic.logger.Logger
 import com.simohypers.limusic.di.viewModelModule
 import com.simohypers.limusic.service.backup.AutoBackupScheduler
+import com.simohypers.limusic.service.update.UpdateCheckWorker
 import com.simohypers.limusic.widget.followMediaWidget
 import com.simohypers.limusic.utils.NetworkFirstInterceptor
 import kotlinx.coroutines.CoroutineScope
@@ -112,6 +113,8 @@ class LimusicApplication :
 
         // initialize WorkManager
         WorkManager.initialize(this, workConfig)
+        // KEEP preserves the six-hour job; this also restores it if its stored state was lost.
+        UpdateCheckWorker.schedule(this)
         // After WorkManager: Glance runs each widget session as a work request.
         applicationScope.launch { followMediaWidget(this@LimusicApplication, get(), get()) }
 
